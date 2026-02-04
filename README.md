@@ -546,11 +546,5 @@ Apache License 2.0
 3. Explore all 4 algorithms
 4. Run traffic simulations
 5. Test distributed architecture
-
-**You now have a FAANG-level rate limiter!** 🚀
-
 ---
 
-Made with 💙 for developers preparing for FAANG interviews
-
-**Star ⭐ this project if you find it useful!**
