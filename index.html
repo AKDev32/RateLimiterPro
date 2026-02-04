@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RateLimiter Pro - Enterprise Rate Limiting System</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Fira+Code:wght@400;500;600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="logo-section">
+                <div class="logo-icon">⚡</div>
+                <h1>RateLimiter<span class="pro">PRO</span></h1>
+                <span class="version">v2.0</span>
+            </div>
+            
+            <nav class="main-nav">
+                <button class="nav-item active" data-view="dashboard">📊 Dashboard</button>
+                <button class="nav-item" data-view="algorithms">⚙️ Algorithms</button>
+                <button class="nav-item" data-view="simulator">🔬 Simulator</button>
+                <button class="nav-item" data-view="monitoring">📈 Monitoring</button>
+                <button class="nav-item" data-view="distributed">🌐 Distributed</button>
+            </nav>
+            
+            <div class="header-actions">
+                <div class="system-status">
+                    <span class="status-indicator active"></span>
+                    <span class="status-text">ACTIVE</span>
+                </div>
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view active">
+                <div class="view-header">
+                    <h2>System Dashboard</h2>
+                    <div class="header-controls">
+                        <button class="btn-secondary" onclick="refreshStats()">🔄 Refresh</button>
+                        <button class="btn-primary" onclick="runDemo()">▶ Start Demo</button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value" id="total-requests">0</div>
+                        <div class="stat-label">Total Requests</div>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-icon">✓</div>
+                        <div class="stat-value" id="allowed-requests">0</div>
+                        <div class="stat-label">Allowed</div>
+                    </div>
+
+                    <div class="stat-card danger">
+                        <div class="stat-icon">⚠</div>
+                        <div class="stat-value" id="blocked-requests">0</div>
+                        <div class="stat-label">Blocked</div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-value" id="avg-latency">0ms</div>
+                        <div class="stat-label">Avg Latency</div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Activity Feed -->
+                    <div class="panel activity-panel">
+                        <div class="panel-header">
+                            <h3>Real-time Activity</h3>
+                            <button class="btn-icon" onclick="clearActivity()">🗑️</button>
+                        </div>
+                        <div class="activity-feed" id="activity-feed">
+                            <div class="empty-state">
+                                <p>⏳ Waiting for activity...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Algorithms -->
+                    <div class="panel algorithms-panel">
+                        <div class="panel-header">
+                            <h3>Active Algorithms</h3>
+                        </div>
+                        <div class="algorithms-list">
+                            <div class="algorithm-item">
+                                <div class="algo-header">
+                                    <span class="algo-name">Token Bucket</span>
+                                    <span class="algo-status active">ACTIVE</span>
+                                </div>
+                                <div class="algo-stats">
+                                    <span>Tokens: <strong id="tb-current">100</strong></span>
+                                    <span>Capacity: <strong>100</strong></span>
+                                </div>
+                                <div class="algo-progress">
+                                    <div class="progress-fill" id="tb-progress" style="width: 100%"></div>
+                                </div>
+                            </div>
+
+                            <div class="algorithm-item">
+                                <div class="algo-header">
+                                    <span class="algo-name">Leaky Bucket</span>
+                                    <span class="algo-status">IDLE</span>
+                                </div>
+                                <div class="algo-stats">
+                                    <span>Queue: <strong id="lb-queue">0</strong></span>
+                                    <span>Capacity: <strong>50</strong></span>
+                                </div>
+                                <div class="algo-progress">
+                                    <div class="progress-fill" id="lb-progress" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="algorithm-item">
+                                <div class="algo-header">
+                                    <span class="algo-name">Sliding Window</span>
+                                    <span class="algo-status">IDLE</span>
+                                </div>
+                                <div class="algo-stats">
+                                    <span>Count: <strong id="sw-count">0</strong></span>
+                                    <span>Limit: <strong>100</strong></span>
+                                </div>
+                                <div class="algo-progress">
+                                    <div class="progress-fill" id="sw-progress" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="algorithm-item">
+                                <div class="algo-header">
+                                    <span class="algo-name">Fixed Window</span>
+                                    <span class="algo-status">IDLE</span>
+                                </div>
+                                <div class="algo-stats">
+                                    <span>Count: <strong id="fw-count">0</strong></span>
+                                    <span>Limit: <strong>100</strong></span>
+                                </div>
+                                <div class="algo-progress">
+                                    <div class="progress-fill" id="fw-progress" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- System Metrics -->
+                    <div class="panel metrics-panel">
+                        <div class="panel-header">
+                            <h3>System Metrics</h3>
+                        </div>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-label">Redis Ops/s</span>
+                                <span class="metric-value" id="redis-ops">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Memory</span>
+                                <span class="metric-value" id="memory-usage">0 MB</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Uptime</span>
+                                <span class="metric-value" id="uptime">00:00:00</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Success Rate</span>
+                                <span class="metric-value" id="success-rate">100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Algorithms View -->
+            <section id="algorithms-view" class="view">
+                <div class="view-header">
+                    <h2>Rate Limiting Algorithms</h2>
+                </div>
+
+                <div class="algorithms-config">
+                    <!-- Token Bucket -->
+                    <div class="config-panel">
+                        <div class="config-header">
+                            <h3>🪣 Token Bucket Algorithm</h3>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enable-token-bucket" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-content">
+                            <div class="config-description">
+                                <p>Maintains a bucket with tokens. Tokens are added at a constant rate. Each request consumes one token.</p>
+                                <div class="pros-cons">
+                                    <div class="pros">
+                                        <strong>✓ Pros:</strong>
+                                        <ul>
+                                            <li>Handles burst traffic</li>
+                                            <li>Memory efficient</li>
+                                            <li>Simple implementation</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cons">
+                                        <strong>✗ Cons:</strong>
+                                        <ul>
+                                            <li>Two parameters to tune</li>
+                                            <li>May allow sudden bursts</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="config-form">
+                                <div class="form-group">
+                                    <label>Bucket Capacity</label>
+                                    <input type="number" id="tb-capacity" value="100" min="1" max="1000">
+                                </div>
+                                <div class="form-group">
+                                    <label>Refill Rate (tokens/sec)</label>
+                                    <input type="number" id="tb-refill" value="10" min="1" max="100">
+                                </div>
+                                <button class="btn-primary" onclick="applyTokenBucketConfig()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaky Bucket -->
+                    <div class="config-panel">
+                        <div class="config-header">
+                            <h3>💧 Leaky Bucket Algorithm</h3>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enable-leaky-bucket">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-content">
+                            <div class="config-description">
+                                <p>FIFO queue that processes requests at a fixed rate. Excess requests overflow.</p>
+                                <div class="pros-cons">
+                                    <div class="pros">
+                                        <strong>✓ Pros:</strong>
+                                        <ul>
+                                            <li>Stable outflow rate</li>
+                                            <li>Memory efficient</li>
+                                            <li>Predictable behavior</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cons">
+                                        <strong>✗ Cons:</strong>
+                                        <ul>
+                                            <li>Old requests block new ones</li>
+                                            <li>Not ideal for bursts</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="config-form">
+                                <div class="form-group">
+                                    <label>Queue Size</label>
+                                    <input type="number" id="lb-size" value="50" min="1" max="500">
+                                </div>
+                                <div class="form-group">
+                                    <label>Outflow Rate (req/sec)</label>
+                                    <input type="number" id="lb-rate" value="5" min="1" max="50">
+                                </div>
+                                <button class="btn-primary" onclick="applyLeakyBucketConfig()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sliding Window -->
+                    <div class="config-panel">
+                        <div class="config-header">
+                            <h3>📊 Sliding Window Counter</h3>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enable-sliding-window">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-content">
+                            <div class="config-description">
+                                <p>Hybrid approach combining fixed window and sliding log. Highly accurate.</p>
+                                <div class="pros-cons">
+                                    <div class="pros">
+                                        <strong>✓ Pros:</strong>
+                                        <ul>
+                                            <li>Smooths traffic spikes</li>
+                                            <li>Memory efficient</li>
+                                            <li>99.997% accurate</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cons">
+                                        <strong>✗ Cons:</strong>
+                                        <ul>
+                                            <li>Approximation</li>
+                                            <li>Assumes even distribution</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="config-form">
+                                <div class="form-group">
+                                    <label>Window Size (seconds)</label>
+                                    <input type="number" id="sw-window" value="60" min="1" max="300">
+                                </div>
+                                <div class="form-group">
+                                    <label>Request Limit</label>
+                                    <input type="number" id="sw-limit" value="100" min="1" max="1000">
+                                </div>
+                                <button class="btn-primary" onclick="applySlidingWindowConfig()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fixed Window -->
+                    <div class="config-panel">
+                        <div class="config-header">
+                            <h3>⏱️ Fixed Window Counter</h3>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="enable-fixed-window">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="config-content">
+                            <div class="config-description">
+                                <p>Divides time into fixed windows with counters. Simple but can have edge bursts.</p>
+                                <div class="pros-cons">
+                                    <div class="pros">
+                                        <strong>✓ Pros:</strong>
+                                        <ul>
+                                            <li>Very simple</li>
+                                            <li>Memory efficient</li>
+                                            <li>Fast implementation</li>
+                                        </ul>
+                                    </div>
+                                    <div class="cons">
+                                        <strong>✗ Cons:</strong>
+                                        <ul>
+                                            <li>Edge burst problem</li>
+                                            <li>Can exceed 2× limit</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="config-form">
+                                <div class="form-group">
+                                    <label>Window Size (seconds)</label>
+                                    <input type="number" id="fw-window" value="60" min="1" max="300">
+                                </div>
+                                <div class="form-group">
+                                    <label>Request Limit</label>
+                                    <input type="number" id="fw-limit" value="100" min="1" max="1000">
+                                </div>
+                                <button class="btn-primary" onclick="applyFixedWindowConfig()">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Simulator View -->
+            <section id="simulator-view" class="view">
+                <div class="view-header">
+                    <h2>Traffic Simulator</h2>
+                </div>
+
+                <div class="simulator-container">
+                    <div class="simulator-controls">
+                        <h3>Traffic Pattern</h3>
+                        <div class="pattern-selector">
+                            <button class="pattern-btn active" data-pattern="constant">Constant</button>
+                            <button class="pattern-btn" data-pattern="burst">Burst</button>
+                            <button class="pattern-btn" data-pattern="spike">Spike</button>
+                            <button class="pattern-btn" data-pattern="gradual">Gradual</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Requests per Second: <span id="sim-rps-value">50</span></label>
+                            <input type="range" id="sim-rps" min="1" max="200" value="50" oninput="document.getElementById('sim-rps-value').textContent=this.value">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Duration (seconds): <span id="sim-duration-value">30</span></label>
+                            <input type="range" id="sim-duration" min="5" max="60" value="30" oninput="document.getElementById('sim-duration-value').textContent=this.value">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Algorithm</label>
+                            <select id="sim-algorithm">
+                                <option value="token-bucket">Token Bucket</option>
+                                <option value="leaky-bucket">Leaky Bucket</option>
+                                <option value="sliding-window">Sliding Window</option>
+                                <option value="fixed-window">Fixed Window</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-primary btn-large" onclick="startSimulation()">▶ Start Simulation</button>
+                        <button class="btn-secondary btn-large" onclick="stopSimulation()">⏹ Stop</button>
+                    </div>
+
+                    <div class="simulator-results">
+                        <h3>Results</h3>
+                        <div class="result-stats">
+                            <div class="result-stat">
+                                <span class="label">Total</span>
+                                <span class="value" id="sim-total">0</span>
+                            </div>
+                            <div class="result-stat success">
+                                <span class="label">Allowed</span>
+                                <span class="value" id="sim-allowed">0</span>
+                            </div>
+                            <div class="result-stat danger">
+                                <span class="label">Blocked</span>
+                                <span class="value" id="sim-blocked">0</span>
+                            </div>
+                            <div class="result-stat">
+                                <span class="label">Rate</span>
+                                <span class="value" id="sim-rate">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Monitoring View -->
+            <section id="monitoring-view" class="view">
+                <div class="view-header">
+                    <h2>System Monitoring</h2>
+                </div>
+                <div class="monitoring-info">
+                    <div class="info-card">
+                        <h3>📊 Performance Metrics</h3>
+                        <p>Track latency, throughput, and success rates in real-time.</p>
+                    </div>
+                    <div class="info-card">
+                        <h3>📈 Algorithm Comparison</h3>
+                        <p>Compare performance across different rate limiting strategies.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Distributed View -->
+            <section id="distributed-view" class="view">
+                <div class="view-header">
+                    <h2>Distributed Architecture</h2>
+                </div>
+
+                <div class="distributed-diagram">
+                    <div class="diagram-section">
+                        <h4>Clients</h4>
+                        <div class="node-group">
+                            <div class="node client">Client 1</div>
+                            <div class="node client">Client 2</div>
+                            <div class="node client">Client 3</div>
+                        </div>
+                    </div>
+
+                    <div class="diagram-section">
+                        <h4>Rate Limiters</h4>
+                        <div class="node-group">
+                            <div class="node limiter active">Limiter 1<br><small>Load: <span id="l1-load">0%</span></small></div>
+                            <div class="node limiter active">Limiter 2<br><small>Load: <span id="l2-load">0%</span></small></div>
+                            <div class="node limiter active">Limiter 3<br><small>Load: <span id="l3-load">0%</span></small></div>
+                        </div>
+                    </div>
+
+                    <div class="diagram-section">
+                        <h4>Redis (Centralized)</h4>
+                        <div class="node-group">
+                            <div class="node redis">Redis Cluster<br><small>Ops: <span id="redis-ops-dist">0/s</span></small></div>
+                        </div>
+                    </div>
+
+                    <div class="diagram-section">
+                        <h4>API Servers</h4>
+                        <div class="node-group">
+                            <div class="node server">Server 1</div>
+                            <div class="node server">Server 2</div>
+                            <div class="node server">Server 3</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="distributed-controls">
+                    <h3>Test Distributed System</h3>
+                    <div class="form-group">
+                        <label>Sync Strategy</label>
+                        <select id="sync-strategy">
+                            <option value="redis">Redis (Centralized)</option>
+                            <option value="sticky">Sticky Sessions</option>
+                            <option value="eventual">Eventual Consistency</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" onclick="testDistributed()">Run Test</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/redis-simulator.js"></script>
+    <script src="assets/js/algorithms.js"></script>
+    <script src="assets/js/simulator.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
